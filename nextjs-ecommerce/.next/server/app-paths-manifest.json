@@ -1,0 +1,23 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/auth/signout/route": "app/api/auth/signout/route.js",
+  "/api/auth/signin/route": "app/api/auth/signin/route.js",
+  "/api/auth/me/route": "app/api/auth/me/route.js",
+  "/api/categories/[slug]/route": "app/api/categories/[slug]/route.js",
+  "/api/auth/signup/route": "app/api/auth/signup/route.js",
+  "/api/cart/[slug]/route": "app/api/cart/[slug]/route.js",
+  "/api/cart/route": "app/api/cart/route.js",
+  "/api/categories/route": "app/api/categories/route.js",
+  "/api/products/[slug]/route": "app/api/products/[slug]/route.js",
+  "/api/reviews/route": "app/api/reviews/route.js",
+  "/api/checkout/route": "app/api/checkout/route.js",
+  "/api/products/route": "app/api/products/route.js",
+  "/categories/[slug]/page": "app/categories/[slug]/page.js",
+  "/checkout/page": "app/checkout/page.js",
+  "/mycart/page": "app/mycart/page.js",
+  "/page": "app/page.js",
+  "/signin/page": "app/signin/page.js",
+  "/products/[slug]/page": "app/products/[slug]/page.js",
+  "/search/page": "app/search/page.js",
+  "/signup/page": "app/signup/page.js"
+}
