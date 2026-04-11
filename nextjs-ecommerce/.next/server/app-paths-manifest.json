@@ -1,0 +1,21 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/cart/add/route": "app/api/cart/add/route.js",
+  "/api/auth/signin/route": "app/api/auth/signin/route.js",
+  "/api/auth/signup/route": "app/api/auth/signup/route.js",
+  "/api/cart/checkout/route": "app/api/cart/checkout/route.js",
+  "/api/categories/route": "app/api/categories/route.js",
+  "/api/products/route": "app/api/products/route.js",
+  "/api/cart/route": "app/api/cart/route.js",
+  "/api/auth/signout/route": "app/api/auth/signout/route.js",
+  "/cart/page": "app/cart/page.js",
+  "/api/user/route": "app/api/user/route.js",
+  "/product/[slug]/page": "app/product/[slug]/page.js",
+  "/api/reviews/route": "app/api/reviews/route.js",
+  "/checkout/page": "app/checkout/page.js",
+  "/signin/page": "app/signin/page.js",
+  "/signup/page": "app/signup/page.js",
+  "/category/[slug]/page": "app/category/[slug]/page.js",
+  "/search/page": "app/search/page.js",
+  "/page": "app/page.js"
+}
