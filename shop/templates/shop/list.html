@@ -2,6 +2,44 @@
 {% block title %}{{ title }}{% endblock  %}
 
 {% block content %}
+{% if title == "My Cart" %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3>Total: Rs. {{ total_price|floatformat:"2" }}</h3>
+        </div>
+    </div>
+    <div class="row">
+{% for cart_item in cart_items %}
+    <div class="col-lg-4 col-md-6 mb-4">
+              <div class="card h-100">
+                <a href="#"><img class="card-img-top" src="/media/{{ cart_item.product.image }}" alt=""></a>
+                <div class="card-body">
+                  <h4 class="card-title">
+                    <a href="{% url "shop:detail" cart_item.product.slug %}">{{ cart_item.product.name|title }}</a>
+                  </h4>
+                  <h5>Rs. {{ cart_item.product.price|floatformat:"2" }}</h5>
+                  <p class="card-text">{{ cart_item.product.description }}</p>
+                  <p class="card-text"><strong>Quantity: {{ cart_item.quantity }}</strong></p>
+                  <p class="card-text"><strong>Subtotal: Rs. {{ cart_item.item_total|floatformat:"2" }}</strong></p>
+                </div>
+                <div class="card-footer">
+                  <div class="btn-group" role="group">
+                    <a class="btn btn-outline-secondary" href="{% url "shop:cart" cart_item.product.slug %}?action=decrease">-</a>
+                    <span class="btn btn-outline-secondary disabled">{{ cart_item.quantity }}</span>
+                    <a class="btn btn-outline-secondary" href="{% url "shop:cart" cart_item.product.slug %}?action=increase">+</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+{% empty %}
+    <div class="card w-100">
+    <div class="card-body">
+        <h4>Your cart is empty</h4>
+    </div>
+    </div>
+{% endfor %}
+    </div>
+{% else %}
     <div class="row">
 {% for item in products %}
     <div class="col-lg-4 col-md-6 mb-4">
@@ -27,6 +65,7 @@
     </div>
 {% endfor %}
     </div>
+{% endif %}
 
 {% endblock %}
 

@@ -106,33 +106,74 @@ def signout(request):
 
 def cart(request, slug):
     """
-        data = {"items" : ["slug1", "slug2"],
+        data = {"items" : {"slug1": 2, "slug2": 1},
                 "price" : 12342,
-                "count" : 5
+                "count" : 3
                 }
         request.session["data"] = data
         """
     product = Product.objects.get(slug=slug)
-    inital = {"items":[],"price":0.0,"count":0}
+    action = request.GET.get("action", "add")
+    inital = {"items":{},"price":0.0,"count":0}
     session = request.session.get("data", inital)
-    if slug in session["items"]:
-        messages.error(request, "Already added to cart")
-    else:
-        session["items"].append(slug)
-        session["price"] += float(product.price)
-        session["count"] += 1
-        request.session["data"] = session
-        messages.success(request, "Added successfully")
-    return redirect("shop:detail", slug)
+
+    if action == "add":
+        if slug in session["items"]:
+            session["items"][slug] += 1
+            session["price"] += float(product.price)
+            session["count"] += 1
+            request.session["data"] = session
+            messages.success(request, "Added successfully")
+        else:
+            session["items"][slug] = 1
+            session["price"] += float(product.price)
+            session["count"] += 1
+            request.session["data"] = session
+            messages.success(request, "Added successfully")
+        return redirect("shop:detail", slug)
+    elif action == "increase":
+        if slug in session["items"]:
+            session["items"][slug] += 1
+            session["price"] += float(product.price)
+            session["count"] += 1
+            request.session["data"] = session
+        return redirect("shop:mycart")
+    elif action == "decrease":
+        if slug in session["items"]:
+            session["items"][slug] -= 1
+            session["price"] -= float(product.price)
+            session["count"] -= 1
+            if session["items"][slug] <= 0:
+                del session["items"][slug]
+            request.session["data"] = session
+        return redirect("shop:mycart")
+    return redirect("shop:mycart")
 
 
 def mycart(request):
-    sess = request.session.get("data", {"items":[]})
-    products = Product.objects.filter(active=True, slug__in=sess["items"])
+    sess = request.session.get("data", {"items":{}, "price": 0.0, "count": 0})
+    items = sess.get("items", {})
+    products = Product.objects.filter(active=True, slug__in=items.keys())
     categories = Category.objects.filter(active=True)
-    context = {"products": products,
+
+    cart_items = []
+    total_price = 0.0
+    for product in products:
+        quantity = items.get(product.slug, 1)
+        item_total = float(product.price) * quantity
+        total_price += item_total
+        cart_items.append({
+            "product": product,
+            "quantity": quantity,
+            "item_total": item_total
+        })
+
+    context = {"cart_items": cart_items,
+               "products": products,
                "categories": categories,
-               "title": "My Cart"}
+               "title": "My Cart",
+               "total_price": total_price,
+               "cart_count": sess.get("count", 0)}
     return render(request, "shop/list.html", context)
 
 
