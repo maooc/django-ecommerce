@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  image       String?
+  description String?
+  featured    Boolean   @default(false)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created")
+  updatedAt   DateTime  @updatedAt @map("modified")
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  image       String?
+  brand       String?
+  shipping    String?
+  description String?
+  price       Float     @default(0)
+  categoryId  Int       @map("category_id")
+  featured    Boolean   @default(false)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created")
+  updatedAt   DateTime  @updatedAt @map("modified")
+  
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  reviews     Review[]
+
+  @@map("products")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  username  String    @unique
+  email     String    @unique
+  password  String
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("date_joined")
+  updatedAt DateTime  @updatedAt
+  reviews   Review[]
+
+  @@map("users")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int      @map("product_id")
+  userId    Int      @map("user_id")
+  rate      Int      @default(10)
+  review    String?
+  createdAt DateTime @default(now()) @map("created")
+  active    Boolean  @default(true)
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
