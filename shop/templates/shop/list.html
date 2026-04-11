@@ -3,6 +3,47 @@
 
 {% block content %}
     <div class="row">
+{% if is_cart %}
+{% for item in product_quantities %}
+    <div class="col-lg-4 col-md-6 mb-4">
+              <div class="card h-100">
+                <a href="#"><img class="card-img-top" src="/media/{{ item.product.image }}" alt=""></a>
+                <div class="card-body">
+                  <h4 class="card-title">
+                    <a href="{% url "shop:detail" item.product.slug %}">{{ item.product.name|title }}</a>
+                  </h4>
+                  <h5>Rs. {{ item.product.price|floatformat:"2" }}</h5>
+                  <p class="card-text">{{ item.product.description }}</p>
+                  <div class="mt-3">
+                    <div class="btn-group" role="group">
+                      <a href="?remove={{ item.product.slug }}" class="btn btn-outline-secondary">-</a>
+                      <button type="button" class="btn btn-light">{{ item.quantity }}</button>
+                      <a href="?add={{ item.product.slug }}" class="btn btn-outline-secondary">+</a>
+                    </div>
+                    <div class="mt-2">
+                      <strong>小计: Rs. {{ item.subtotal|floatformat:"2" }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+{% empty %}
+    <div class="card w-100">
+    <div class="card-body">
+        <h4>购物车是空的</h4>
+    </div>
+    </div>
+{% endfor %}
+{% if product_quantities %}
+<div class="col-12">
+  <div class="card">
+    <div class="card-body text-right">
+      <h4>总价: Rs. {{ total_price|floatformat:"2" }}</h4>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% else %}
 {% for item in products %}
     <div class="col-lg-4 col-md-6 mb-4">
               <div class="card h-100">
@@ -26,6 +67,7 @@
     </div>
     </div>
 {% endfor %}
+{% endif %}
     </div>
 
 {% endblock %}
