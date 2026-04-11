@@ -105,34 +105,64 @@ def signout(request):
 
 
 def cart(request, slug):
-    """
-        data = {"items" : ["slug1", "slug2"],
-                "price" : 12342,
-                "count" : 5
-                }
-        request.session["data"] = data
-        """
     product = Product.objects.get(slug=slug)
-    inital = {"items":[],"price":0.0,"count":0}
+    inital = {"items":{},"price":0.0,"count":0}
     session = request.session.get("data", inital)
     if slug in session["items"]:
-        messages.error(request, "Already added to cart")
+        session["items"][slug] += 1
     else:
-        session["items"].append(slug)
-        session["price"] += float(product.price)
-        session["count"] += 1
-        request.session["data"] = session
-        messages.success(request, "Added successfully")
+        session["items"][slug] = 1
+    session["count"] += 1
+    session["price"] += float(product.price)
+    request.session["data"] = session
+    messages.success(request, "Added successfully")
     return redirect("shop:detail", slug)
 
 
 def mycart(request):
-    sess = request.session.get("data", {"items":[]})
-    products = Product.objects.filter(active=True, slug__in=sess["items"])
+    sess = request.session.get("data", {"items": {}, "price": 0.0, "count": 0})
+    
+    if "add" in request.GET:
+        slug = request.GET["add"]
+        if slug in sess["items"]:
+            product = Product.objects.get(slug=slug)
+            sess["items"][slug] += 1
+            sess["count"] += 1
+            sess["price"] += float(product.price)
+            request.session["data"] = sess
+        return redirect("shop:mycart")
+    
+    if "remove" in request.GET:
+        slug = request.GET["remove"]
+        if slug in sess["items"]:
+            product = Product.objects.get(slug=slug)
+            sess["items"][slug] -= 1
+            sess["count"] -= 1
+            sess["price"] -= float(product.price)
+            if sess["items"][slug] <= 0:
+                del sess["items"][slug]
+            request.session["data"] = sess
+        return redirect("shop:mycart")
+    
+    products = Product.objects.filter(active=True, slug__in=sess["items"].keys())
+    product_quantities = []
+    total_price = 0.0
+    for product in products:
+        qty = sess["items"].get(product.slug, 0)
+        subtotal = float(product.price) * qty
+        product_quantities.append({
+            "product": product,
+            "quantity": qty,
+            "subtotal": subtotal
+        })
+        total_price += subtotal
+    
     categories = Category.objects.filter(active=True)
-    context = {"products": products,
+    context = {"product_quantities": product_quantities,
                "categories": categories,
-               "title": "My Cart"}
+               "title": "My Cart",
+               "is_cart": True,
+               "total_price": total_price}
     return render(request, "shop/list.html", context)
 
 
