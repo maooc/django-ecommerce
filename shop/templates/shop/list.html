@@ -2,7 +2,38 @@
 {% block title %}{{ title }}{% endblock  %}
 
 {% block content %}
+{% if cart_items %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <h4>Total: Rs. {{ total_price|floatformat:"2" }} ({{ total_count }} items)</h4>
+        </div>
+    </div>
+{% endif %}
     <div class="row">
+{% for item in cart_items %}
+    <div class="col-lg-4 col-md-6 mb-4">
+              <div class="card h-100">
+                <a href="#"><img class="card-img-top" src="/media/{{ item.product.image }}" alt=""></a>
+                <div class="card-body">
+                  <h4 class="card-title">
+                    <a href="{% url "shop:detail" item.product.slug %}">{{ item.product.name|title }}</a>
+                  </h4>
+                  <h5>Rs. {{ item.product.price|floatformat:"2" }}</h5>
+                  <p class="card-text">{{ item.product.description }}</p>
+                </div>
+                <div class="card-footer">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div class="btn-group" role="group">
+                      <a class="btn btn-outline-secondary" href="{% url "shop:cart" item.product.slug %}?action=decrease">-</a>
+                      <span class="btn btn-outline-secondary disabled">{{ item.quantity }}</span>
+                      <a class="btn btn-outline-secondary" href="{% url "shop:cart" item.product.slug %}?action=increase">+</a>
+                    </div>
+                    <small class="text-muted">Subtotal: Rs. {{ item.subtotal|floatformat:"2" }}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+{% empty %}
 {% for item in products %}
     <div class="col-lg-4 col-md-6 mb-4">
               <div class="card h-100">
@@ -25,6 +56,7 @@
         <h4>Item not available</h4>
     </div>
     </div>
+{% endfor %}
 {% endfor %}
     </div>
 
